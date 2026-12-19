@@ -18,7 +18,7 @@ namespace PotionVR
 
         // General
         static MelonPreferences_Entry<bool> _enabled, _leftHanded, _debugInput, _gameCrosshair;
-        static MelonPreferences_Entry<string> _runtime, _testScript, _handMode, _desktopView;
+        static MelonPreferences_Entry<string> _runtime, _testScript, _handMode, _desktopView, _vignette;
         // Turning
         static MelonPreferences_Entry<bool> _snapTurn, _duckToggle, _handMarkers, _handHighlight;
         static MelonPreferences_Entry<double> _snapDegrees, _smoothSpeed;
@@ -53,6 +53,9 @@ namespace PotionVR
         public static string DesktopView => (DesktopViewOverride ?? _desktopView.Value ?? "mirror").Trim().ToLowerInvariant();
         /// <summary>Test scripts switch the desktop view for one run (not saved).</summary>
         public static string DesktopViewOverride;
+
+        /// <summary>"off", "small", "medium" or "high": how far a vignette narrows the view while walking (more while running).</summary>
+        public static string Vignette => (_vignette.Value ?? "off").Trim().ToLowerInvariant();
 
         public static float MenuDistance => Math.Max(0.4f, F(_menuDistance));
         public static float MenuWidth => Math.Max(0.3f, F(_menuWidth));
@@ -90,6 +93,8 @@ namespace PotionVR
             _debugInput = E("DebugInput", false, "Log headset/controller values, aim and belt state once per second, and every click, turn, duck and recenter (for bug reports)");
             _gameCrosshair = E("GameCrosshair", false, "Show the game's centre crosshair (it follows the head, while aiming follows the controller: off by default)");
             _desktopView = E("DesktopView", "mirror", "What the monitor shows: mirror (the left eye), spectator (experimental: a steadier, wider camera; currently shows only the background), off");
+
+            _vignette = E("Vignette", "off", "Comfort vignette while walking, narrower while running: off, small, medium, high");
 
             _snapTurn = E("SnapTurn", true, "Turn in steps (true) or smoothly (false)");
             _snapDegrees = E("SnapTurnDegrees", 30.0, "Degrees per snap turn");

@@ -1,0 +1,39 @@
+# Comfort vignette (setting Vignette): none standing still, closes while walking (medium: 40°), further while sprinting
+# (32°), opens again when stopping; off: never. All walks go forward from the spawn (~11 m free, a wall behind it).
+head 0 1.6 0 0 0 0
+wait 12
+tap right primary
+waitstate Playing 90
+wait 3
+setpref Vignette "medium"
+wait 1.5
+expect setting:Vignette=medium
+expect vignette=70
+stick left 0 1
+wait 1
+state
+expect vignette=40
+stick left 0 0
+wait 2.5
+state
+expect vignette=70
+stick left 0 1
+button left stick 1
+wait 0.2
+button left stick 0
+wait 0.8
+state
+expect vignette=32
+stick left 0 0
+wait 2.5
+expect vignette=70
+setpref Vignette "off"
+wait 1.5
+head 0 1.6 0 0 180 0
+wait 0.5
+stick left 0 1
+wait 0.8
+state
+expect vignette=70
+stick left 0 0
+quit

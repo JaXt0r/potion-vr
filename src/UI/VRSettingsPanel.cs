@@ -46,14 +46,13 @@ namespace PotionVR.UI
             new() { Label = "Turning", Id = "SnapTurn", Kind = Kind.Toggle, On = "Snap", Off = "Smooth" },
             Num("Snap turn angle", "SnapTurnDegrees", 15, 15, 90, v => $"{v:0}°"),
             Num("Smooth turn speed", "SmoothTurnDegreesPerSecond", 30, 30, 360, v => $"{v:0}°/s"),
+            new() { Label = "Vignette when moving", Id = "Vignette", Kind = Kind.Choice, Choices = new[] { "off", "small", "medium", "high" } },
             new() { Label = "Duck button (B)", Id = "DuckToggle", Kind = Kind.Toggle, On = "Toggle", Off = "Hold" },
             Num("Duck depth", "DuckHeight", 0.1, 0.1, 1.5, Metres),
             new() { Label = "Outline what a hand grabs", Id = "HandHighlight", Kind = Kind.Toggle },
-            new() { Label = "Hand dots", Id = "HandMarkers", Kind = Kind.Toggle },
             Num("Vibration", "HapticStrength", 0.25, 0, 2, v => $"{v * 100:0}%"),
             new() { Label = "Left-handed", Id = "LeftHanded", Kind = Kind.Toggle },
             new() { Label = "Monitor shows", Id = "DesktopView", Kind = Kind.Choice, Choices = new[] { "mirror", "spectator", "off" } },
-            new() { Label = "Input debug log", Id = "DebugInput", Kind = Kind.Toggle },
         };
 
         static Item Num(string label, string id, double step, double min, double max, Func<double, string> format) =>

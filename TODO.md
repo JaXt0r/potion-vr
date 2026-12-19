@@ -121,6 +121,8 @@ These are fixed in the simulator but not yet confirmed on a real headset:
 - [x] Apron bottles could not be poured hand to hand (the game's hand-slot pour only knows the hand row)
 - [x] Belt too high: 0.40 m below the eyes (was 0.28)
 - [x] VR settings in the game: a VR entry in the main and pause menu (modelled on the co-op mod's menu entry)
+- [x] Comfort vignette while walking, stronger while running (`Vignette`: off / small / medium / high, in the VR
+      menu). "Hand dots" and "Input debug log" left the VR menu to make room; both are still in the settings file
 - [x] Live desktop window (left-eye mirror): the laptop screen shows what the headset shows (confirmed on Quest)
 
 ### Controls rework
@@ -215,6 +217,7 @@ shows `settings reloaded: <key>=<value>, ...` and the new values apply. No resta
 | `DebugInput` | `false` | Log the input state once per second, plus every click, turn, duck, recenter and vibration (see [Debugging](#debugging)). |
 | `GameCrosshair` | `false` | Show the game's centre crosshair. It sits where the head looks, while aiming follows the controller, so it is hidden by default. |
 | `DesktopView` | `"mirror"` | What the monitor shows: `mirror` (the left eye), `spectator` (experimental, not working yet: meant as a steadier camera with a wider view for people watching, but it currently shows only the background), `off`. |
+| `Vignette` | `"off"` | Comfort vignette: the edges of the view fade to black while walking, and further while running (sprint). `off`, `small`, `medium`, `high`. Gone again when standing still. |
 | **Turning** | | |
 | `SnapTurn` | `true` | Turn in steps (`true`) or smoothly (`false`). |
 | `SnapTurnDegrees` | `30` | Degrees per snap turn. |

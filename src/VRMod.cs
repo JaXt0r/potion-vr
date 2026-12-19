@@ -54,6 +54,7 @@ namespace PotionVR
                     VRMenus.Tick();
                     VRSettingsPanel.Tick();
                     MapControls();
+                    Vignette.Tick(Time.unscaledDeltaTime);
                     VRPointer.Tick();
                     VRCanvases.Tick();
                     Hands.Crosshair.Tick(Time.unscaledTime);
@@ -152,6 +153,7 @@ namespace PotionVR
                 VRInput.Update();
                 VRRig.Apply();
                 HandCamera.BeforeRender();
+                Vignette.Draw();
                 Hands.HandView.BeforeRender();
                 Hands.PotionBelt.BeforeRender();
                 Hands.AimRay.Draw();

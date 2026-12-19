@@ -756,6 +756,7 @@ namespace PotionVR.Test
                     $" hero={(hero != null ? hero.transform.position.ToString() : "-")}" +
                     $" look={(look != null ? $"yaw {look._yaw:F1} pitch {look._pitch:F1}" : "-")} rigYaw={VRRig.Yaw:F1}" +
                     (hero != null ? $" heroRot={hero.transform.eulerAngles} camFwd={hero.GetCameraForward()} eye={(look._eye != null ? look._eye.eulerAngles.ToString() : "-")} moveDir={hero._mover.CalculateMoveDirection()}" : "") +
+                    $" vignette={Vignette.Degrees:F0}{(hero != null ? $" speed={new Vector2(hero.Mover.Velocity.x, hero.Mover.Velocity.z).magnitude:F2} sprint={hero.Mover.IsSprinting}" : "")}" +
                     $" held={PotionVR.Hands.AimTracker.Held} raised={PotionVR.Hands.AimTracker.Raised} pour={PotionVR.Hands.AimTracker.PourMode}" +
                     $" tilt={PotionVR.Hands.HandGestures.TiltDegrees:F0} vel={PotionVR.Hands.HandGestures.Velocity.magnitude:F1} thrown={PotionVR.Hands.HandGestures.LastThrow}" +
                     $" aim={PotionVR.Hands.AimTracker.Target}/{PotionVR.Hands.AimTracker.Confirm} on {PotionVR.Hands.AimTracker.Focused}");
@@ -805,6 +806,8 @@ namespace PotionVR.Test
                 "aimhand" => PotionVR.Hands.ControllerAim.AimRight ? "right" : "left",
                 "selected" => PotionVR.Hands.AimTracker.Data != null ? PotionVR.Hands.AimTracker.Data.SelectedIndex.Value.ToString() : "?",
                 "recenters" => VRRig.RecenterCount.ToString(),
+                // vignette=<clear half-angle in whole degrees>: 70 is open (none)
+                "vignette" => Mathf.RoundToInt(Vignette.Degrees).ToString(),
                 _ => "?",
             };
             if (string.Equals(actual, kv[1], StringComparison.OrdinalIgnoreCase))
