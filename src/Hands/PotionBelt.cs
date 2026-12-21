@@ -53,6 +53,8 @@ namespace PotionVR.Hands
             public float Tilt;
             public bool InReach; // empty and open hand with a belt or world bottle to close on
             public PotionFacade Target; // the world bottle closing this hand would take now (outlined)
+            public PotionFacade Away; // left the hand row while held (a pour animation): back into the hand if still gripped
+            public float AwayUntil;
         }
 
         /// <summary>For the hand markers: is this hand empty and open with a bottle in reach?</summary>
@@ -102,6 +104,22 @@ namespace PotionVR.Hands
         }
 
         static Side SideOf(bool right) => right ? Right : Left;
+
+        /// <summary>
+        /// Index of this bottle among the carried ones, by native object: the game takes a bottle out of the hand row
+        /// while it pours from it and puts it back, and the list then hands out a new managed wrapper for it, which
+        /// List.IndexOf (managed Equals) does not match.
+        /// </summary>
+        static int IndexOf(PotionFacade p)
+        {
+            if (p == null)
+                return -1;
+            var ptr = p.Pointer;
+            for (var i = 0; i < Potions.Count; i++)
+                if (Potions[i] != null && Potions[i].Pointer == ptr)
+                    return i;
+            return -1;
+        }
 
         /// <summary>Belt pivot of index i in the world (tests).</summary>
         public static bool TryGetSlotWorld(int i, out Vector3 world)
@@ -179,6 +197,7 @@ namespace PotionVR.Hands
             CheckPutDown();
             KeepSelection(d);
             KeepDown(d);
+            AimRaise(d);
 
             if (Interact.Tick())
                 pad.Buttons |= PadButton.West;
@@ -189,13 +208,14 @@ namespace PotionVR.Hands
             foreach (var s in new[] { Left, Right })
             {
                 s.Hand.Drop();
-                s.Potion = s.Grabbing = s.Target = null;
+                s.Potion = s.Grabbing = s.Target = s.Away = null;
                 s.HasLast = false;
             }
             HandHighlight.Clear();
             ControllerAim.Override = false;
             ControllerAim.AimHandRight = null;
             _shelving = null;
+            _aimRaised = null;
             Body.Reset();
         }
 
@@ -211,7 +231,7 @@ namespace PotionVR.Hands
                     Interact.Request();
                 }
                 // The game may hand over a neighbour of the bottle reached for (a pile): take whichever is new.
-                var gi = Potions.IndexOf(s.Grabbing);
+                var gi = IndexOf(s.Grabbing);
                 for (var k = 0; gi < 0 && k < Potions.Count; k++)
                     if (Potions[k] != null && !s.Before.Contains(Potions[k].Pointer))
                         gi = k;
@@ -234,12 +254,29 @@ namespace PotionVR.Hands
                     Buzz2(s.Right);
                 }
             }
+            if (s.Potion == null && s.Away != null)
+            {
+                // The game takes a bottle out of the hand row while it pours from it, then puts it back: into the hand
+                // again if that hand still grips (and the other hand did not take it meanwhile).
+                var ai = IndexOf(s.Away);
+                if (!s.Hand.Gripped || s.Grabbing != null || Time.unscaledTime > s.AwayUntil || SideOf(!s.Right).Potion == s.Away)
+                    s.Away = null;
+                else if (ai >= 0 && ai != SideOf(!s.Right).Hand.Holding)
+                {
+                    s.Potion = s.Away;
+                    s.Away = null;
+                    s.Hand.Hold(ai);
+                    Event($"{Hand(s)}: {Name(s.Potion)} came back to the hand (belt {ai})");
+                }
+            }
             if (s.Potion == null)
                 return;
-            var i = Potions.IndexOf(s.Potion);
+            var i = IndexOf(s.Potion);
             if (i < 0)
             {
                 Event($"{Hand(s)}: {Name(s.Potion)} left the belt");
+                s.Away = s.Potion;
+                s.AwayUntil = Time.unscaledTime + 6f;
                 s.Potion = null;
                 s.Hand.Drop();
             }
@@ -319,7 +356,7 @@ namespace PotionVR.Hands
             foreach (var c in Physics.OverlapSphere(center, GrabRadius, Physics.DefaultRaycastLayers | (1 << 8), QueryTriggerInteraction.Ignore))
             {
                 var p = c != null ? c.GetComponentInParent<PotionFacade>() : null;
-                if (p == null || Potions.Contains(p) || p.IsViewModel)
+                if (p == null || IndexOf(p) >= 0 || p.IsViewModel)
                     continue;
                 var dist = (c.ClosestPoint(center) - center).sqrMagnitude;
                 if (dist < bestDist)
@@ -373,7 +410,7 @@ namespace PotionVR.Hands
             if (best < 0)
                 return null;
             var p = _candidates[best].Potion;
-            return p != null && !Potions.Contains(p) && !p.IsViewModel ? p : null;
+            return p != null && IndexOf(p) < 0 && !p.IsViewModel ? p : null;
         }
 
         /// <summary>Bottles in the world and their centres, for the laser's aim assist (refreshed twice a second: it runs every frame for both hands).</summary>
@@ -388,7 +425,7 @@ namespace PotionVR.Hands
             _candidates.Clear();
             foreach (var p in Object.FindObjectsByType<PotionFacade>(FindObjectsSortMode.None))
             {
-                if (p == null || Potions.Contains(p) || p.IsViewModel)
+                if (p == null || IndexOf(p) >= 0 || p.IsViewModel)
                     continue;
                 var c = p.GetComponentInChildren<Collider>() is { } col && col != null ? col.bounds.center : p.transform.position;
                 _candidates.Add((p, c));
@@ -415,7 +452,7 @@ namespace PotionVR.Hands
                     reach = hit.distance; // a wall, shelf or table is in the way
                     return null;
                 }
-                if (Potions.Contains(p) || p.IsViewModel)
+                if (IndexOf(p) >= 0 || p.IsViewModel)
                     continue; // our own bottles (belt, hands)
                 return p;
             }
@@ -438,7 +475,7 @@ namespace PotionVR.Hands
             float bestOff = float.MaxValue, bestAlong = 0f;
             foreach (var p in Object.FindObjectsByType<PotionFacade>(FindObjectsSortMode.None))
             {
-                if (p == null || Potions.Contains(p) || p.IsViewModel)
+                if (p == null || IndexOf(p) >= 0 || p.IsViewModel)
                     continue;
                 var c = p.GetComponentInChildren<Collider>() is { } col && col != null ? col.bounds.center : p.transform.position;
                 var along = Vector3.Dot(c - origin, dir);
@@ -465,9 +502,9 @@ namespace PotionVR.Hands
             var s = SideOf(right);
             if (s.Potion == null)
                 return false;
-            if (Potions.IndexOf(s.Potion) < _handCount)
+            if (IndexOf(s.Potion) < _handCount)
                 SelectFor(s.Potion);
-            var drop = AimTracker.Target == eAimTarget.DropSurface && Potions.IndexOf(s.Potion) < _handCount;
+            var drop = AimTracker.Target == eAimTarget.DropSurface && IndexOf(s.Potion) < _handCount;
             Event($"{Hand(s)} trigger with {Name(s.Potion)}: {(drop ? "set down at the laser" : $"interact ({AimTracker.Target})")}");
             return drop;
         }
@@ -634,7 +671,7 @@ namespace PotionVR.Hands
             var h = s.Right ? VRInput.Right : VRInput.Left;
             var velocity = VRRig.TrackingToWorldRotation * s.Velocity;
             var speed = velocity.magnitude;
-            var index = Potions.IndexOf(p);
+            var index = IndexOf(p);
             var fromApron = index >= _handCount;
             if (index < 0)
                 return;
@@ -809,7 +846,7 @@ namespace PotionVR.Hands
                 _shelvePressed = true;
                 Interact.Request();
             }
-            if (!Potions.Contains(_shelving))
+            if (IndexOf(_shelving) < 0)
             {
                 var placed = _shelveSlot != null && _shelveSlot._potion == _shelving;
                 Event($"shelved {Name(_shelving)}: {(placed ? "in the slot" : "left the hand")}");
@@ -839,7 +876,7 @@ namespace PotionVR.Hands
         {
             var d = AimTracker.Data;
             var r = Resolver;
-            var i = Potions.IndexOf(p);
+            var i = IndexOf(p);
             if (d == null || r == null || i < 0 || i >= _handCount)
                 return;
             var raised = d.RaisedPotion.Value;
@@ -852,7 +889,7 @@ namespace PotionVR.Hands
                 Event($"select {Name(p)}: index {before} -> {d.SelectedIndex.Value} (wanted {i}, can select {r._selector.CanSelect()})");
                 // In the Raise pour mode selecting also raises; a bottle in the hand stays down until it is tilted
                 // (a raised bottle would turn the next Interact on a shelved bottle into a pour).
-                if (!_tiltWantsRaise)
+                if (!_tiltWantsRaise && p != AimRaiseTarget())
                 {
                     _keepDown = p;
                     _keepDownUntil = Time.unscaledTime + 0.5f;
@@ -869,7 +906,7 @@ namespace PotionVR.Hands
         {
             if (_keepDown == null)
                 return;
-            if (Time.unscaledTime > _keepDownUntil || (Left.Potion == _keepDown && Left.Tilt > 45f) || (Right.Potion == _keepDown && Right.Tilt > 45f))
+            if (Time.unscaledTime > _keepDownUntil || _keepDown == AimRaiseTarget() || (Left.Potion == _keepDown && Left.Tilt > 45f) || (Right.Potion == _keepDown && Right.Tilt > 45f))
             {
                 _keepDown = null;
                 return;
@@ -881,6 +918,93 @@ namespace PotionVR.Hands
                 Event($"kept {Name(_keepDown)} down after selecting it");
                 _keepDown = null;
             }
+        }
+
+        static PotionFacade _aimRaised;
+        static float _aimRaiseAt;
+        static string _aimRaiseWait;
+
+        /// <summary>
+        /// The bottle to keep raised because its hand aims (setting RaiseWhileAiming): a hand-row bottle in the hand whose
+        /// laser is the bright one. Raised, the game lights up the bottle in a slot at the laser as a pour target (the
+        /// "Pour where it stands" skill) before any tilt, and that hand's trigger pours into it. Null while a tilt, a
+        /// grab or a shelving is under way (those need the bottle down, or raise it themselves).
+        /// </summary>
+        static PotionFacade AimRaiseTarget() => AimRaiseTarget(ControllerAim.AimRight, false);
+
+        static PotionFacade AimRaiseTarget(bool aimRight, bool ignoreTilt)
+        {
+            if (!Settings.RaiseWhileAiming || _shelving != null || ControllerAim.Override)
+                return null;
+            if (Left.Grabbing != null || Right.Grabbing != null)
+                return null;
+            if (!ignoreTilt && ((Left.Potion != null && Left.Tilt > 45f) || (Right.Potion != null && Right.Tilt > 45f)))
+                return null;
+            var s = SideOf(aimRight);
+            if (s.Potion == null || !InHandRow(s.Potion))
+                return null;
+            return s.Potion;
+        }
+
+        /// <summary>A tilt of this bottle ended: does it stay raised because its hand aims (its trigger moved last)?</summary>
+        public static bool StaysRaised(PotionFacade p) => Active && p != null && p == AimRaiseTarget(ControllerAim.TriggerAimRight, true);
+
+        /// <summary>Raise the aiming hand's bottle, lower it again once that hand no longer aims with it.</summary>
+        static void AimRaise(Il2CppCodeBase.Services.RuntimeDataService.PlayerRuntimeData d)
+        {
+            var raised = d.RaisedPotion.Value;
+            if (_aimRaised != null && raised != _aimRaised)
+                _aimRaised = null; // lowered by the game (a pour, the selection moved) or by a tilt
+            if ((Left.Potion != null && Left.Tilt > 45f) || (Right.Potion != null && Right.Tilt > 45f))
+                return; // the tilt owns raising and lowering
+            var want = AimRaiseTarget();
+            var r = Resolver;
+            if (r == null || r._raiser == null)
+                return;
+            if (want == null)
+            {
+                if (_aimRaised != null && raised == _aimRaised)
+                {
+                    r._raiser.Lower(true);
+                    Event($"lowered {Name(_aimRaised)}: its hand no longer aims");
+                }
+                _aimRaised = null;
+                return;
+            }
+            if (raised == want)
+            {
+                _aimRaised = want;
+                return;
+            }
+            if (AimTracker.PourMode != ePourMode.Raise)
+            {
+                // Direct pour mode (keyboard and mouse scheme): no raising, the selected bottle pours at a target as is.
+                if (raised == null && d.SelectedIndex.Value != IndexOf(want))
+                    SelectFor(want);
+                return;
+            }
+            // Another bottle up that this did not raise (a pour in progress): leave it. Retry at most every 0.3 s.
+            if (raised != null && raised != _aimRaised)
+                return;
+            if (Time.unscaledTime < _aimRaiseAt)
+                return;
+            var wait = !r.CanResolve() ? "the game cannot act now" : HeroHandSlotResolver.IsBusyAsSource(want) ? "it is busy" : null;
+            if (wait != null)
+            {
+                if (_aimRaiseWait != wait)
+                    Event($"raising {Name(want)} while its hand aims waits: {wait}");
+                _aimRaiseWait = wait;
+                return;
+            }
+            _aimRaiseWait = null;
+            _aimRaiseAt = Time.unscaledTime + 0.3f;
+            _tiltWantsRaise = true;
+            SelectFor(want);
+            _tiltWantsRaise = false;
+            if (d.RaisedPotion.Value != want)
+                r._raiser.Raise(want, true);
+            _aimRaised = d.RaisedPotion.Value == want ? want : null;
+            Event($"raised {Name(want)} while its hand aims: {(_aimRaised != null ? "ok" : "not yet")}");
         }
 
         /// <summary>Lower the raised bottle (the tilt ended).</summary>
@@ -898,12 +1022,16 @@ namespace PotionVR.Hands
         /// <summary>The selected bottle follows the hands: the tilting one, else the last one taken.</summary>
         static void KeepSelection(Il2CppCodeBase.Services.RuntimeDataService.PlayerRuntimeData d)
         {
-            if (d.RaisedPotion.Value != null || _shelving != null)
+            if (_shelving != null)
                 return;
             Side s = null;
             if (Left.Potion != null && Left.Tilt > 45f) s = Left;
             if (Right.Potion != null && Right.Tilt > 45f && (s == null || Right.Tilt > s.Tilt)) s = Right;
             if (s == null)
+                return;
+            // Raised already: the tilting bottle (a tilt or the aim raised it), or another one the game is pouring from.
+            var raised = d.RaisedPotion.Value;
+            if (raised != null && (raised == s.Potion || raised != _aimRaised))
                 return;
             _tiltWantsRaise = true;
             SelectFor(s.Potion);
@@ -914,8 +1042,8 @@ namespace PotionVR.Hands
         public static void PourIntoOtherHand(PotionFacade src, PotionFacade dst, bool srcRight)
         {
             var r = Resolver;
-            var j = Potions.IndexOf(dst);
-            if (r == null || j < 0 || Potions.IndexOf(src) < 0)
+            var j = IndexOf(dst);
+            if (r == null || j < 0 || IndexOf(src) < 0)
                 return;
             if (!InHandRow(src) || !InHandRow(dst))
             {
@@ -936,7 +1064,7 @@ namespace PotionVR.Hands
         /// <summary>Is this carried bottle in the hand row (not the apron)?</summary>
         public static bool InHandRow(PotionFacade p)
         {
-            var i = Potions.IndexOf(p);
+            var i = IndexOf(p);
             return i >= 0 && i < _handCount;
         }
 
@@ -965,7 +1093,7 @@ namespace PotionVR.Hands
         public static void RaiseForPour(PotionFacade src)
         {
             var r = Resolver;
-            var i = Potions.IndexOf(src);
+            var i = IndexOf(src);
             if (r == null || i < 0 || i >= _handCount || !r.CanResolve())
                 return;
             r.HandSlot_Performed(i);

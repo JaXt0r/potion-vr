@@ -149,7 +149,8 @@ namespace PotionVR.Hands
             else if (_tiltPotion != null)
             {
                 // Straightened: a bottle this tilt raised (or poured from) goes down again, so Interact grabs again.
-                if (raisedPotion != null && raisedPotion == _tiltPotion && (_handPoured || _tiltRaised))
+                // A bottle in the aiming hand stays up (RaiseWhileAiming): the next pour target lights up again.
+                if (raisedPotion != null && raisedPotion == _tiltPotion && (_handPoured || _tiltRaised) && !PotionBelt.StaysRaised(_tiltPotion))
                     PotionBelt.Lower();
                 _tiltPotion = null;
                 _tiltRaised = false;

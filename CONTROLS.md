@@ -102,6 +102,11 @@ The Meta button opens the headset's own menu; it is not passed to the game.
   - a trigger aimed at nothing does nothing.
 - **Bottle selection: X = previous, Y = next** (left-handed: A / B).
 - **Trigger on a free slot**: shelves the bottle in that hand if it holds one, otherwise the game's selected bottle.
+- **Pour where it stands without a button**: the game only offers a bottle in a slot as a pour target while the
+  selected bottle is raised. The bottle in the hand whose laser is the bright one is kept raised, so the target lights
+  up before any tilt; the trigger or a tilt pours. Once the other hand aims, the bottle goes down again, so that hand's
+  trigger grabs as usual. The catch: with a bottle in the hand, its trigger on a slotted bottle pours instead of
+  pulling that bottle onto the belt (use the empty hand for that). `RaiseWhileAiming = false` turns it off.
 - **Right stick click**: a tap (released within 0.5 s) opens the skills board, so it fires on release. Held 1 s with
   the stick centred, it recenters and the skills board does not open.
 - **Skills board zoom**: right stick up / down while the board is open (the triggers click there).
@@ -130,10 +135,12 @@ These work with any controller.
 | Open the grip anywhere else | The bottle falls from your hand. (`LetGo = belt`: it goes back to the belt instead.) |
 | Tilt a held bottle (> 100°) over the other hand's bottle | Pour into it (also beakers and apron bottles); straighten to stop. |
 | Tilt a held bottle towards a vat or a shelved bottle | Pour there (aimed with that hand). |
+| Point the laser of the hand holding a bottle at a bottle in a slot | The bottle in the hand is held raised, so the slotted bottle lights up when it can take the pour ("Pour where it stands" skill). Tilt or pull that trigger to pour. (`RaiseWhileAiming`) |
 | Close an empty hand on a bottle in the world (shelf, table, floor, pile) | Grab it: whatever the hand is on, no aiming needed. Into the hand row, or the apron when the hand row is full. |
 | Close an empty hand on nothing, its laser on a bottle | The bottle comes to the hand (up to 3.5 m, nothing in between; a bottle within 5 cm or 2.5° of the laser counts). |
 | Trigger with a bottle in that hand, laser on a table or the floor | The bottle is set down there (the game's drop at the laser). |
 | Trigger with a bottle in that hand, laser on a free slot | That bottle is shelved there. |
+| Trigger with a bottle in that hand, laser on a lit bottle in a slot | Pour into it. The bottle flies over, pours and comes back into the hand. |
 | B | Duck to reach the floor without bending (press again to stand up). |
 
 A small dot shows where each empty hand grabs; it lights up, with a light buzz, when a bottle is in reach

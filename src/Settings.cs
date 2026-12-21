@@ -20,7 +20,7 @@ namespace PotionVR
         static MelonPreferences_Entry<bool> _enabled, _leftHanded, _debugInput, _gameCrosshair;
         static MelonPreferences_Entry<string> _runtime, _testScript, _handMode, _desktopView, _vignette;
         // Turning
-        static MelonPreferences_Entry<bool> _snapTurn, _duckToggle, _handMarkers, _handHighlight;
+        static MelonPreferences_Entry<bool> _snapTurn, _duckToggle, _handMarkers, _handHighlight, _raiseWhileAiming;
         static MelonPreferences_Entry<double> _snapDegrees, _smoothSpeed;
         // Menus
         static MelonPreferences_Entry<double> _menuDistance, _menuWidth;
@@ -66,6 +66,7 @@ namespace PotionVR
         public static string LetGo => (_letGo.Value ?? "drop").Trim().ToLowerInvariant();
         public static bool HandMarkers => _handMarkers.Value;
         public static bool HandHighlight => _handHighlight.Value;
+        public static bool RaiseWhileAiming => _raiseWhileAiming.Value;
         public static float BeltReturnRadius => Math.Max(0.05f, F(_beltReturnRadius));
         public static float GripPitch => F(_gripPitch);
         public static float TiltPourDegrees => F(_tiltPour);
@@ -111,6 +112,7 @@ namespace PotionVR
             _beltReturnRadius = E("BeltReturnRadius", 0.25, "Letting go of a bottle within this distance of the belt (metres) hangs it back on the belt");
             _handMarkers = E("HandMarkers", true, "Show a small dot where each empty hand grabs; it lights up when a bottle is in reach");
             _handHighlight = E("HandHighlight", true, "Outline the bottle each empty hand would grab (the one under the hand, else the one its laser points at)");
+            _raiseWhileAiming = E("RaiseWhileAiming", true, "A bottle in the aiming hand is held raised, so a bottle in a slot at its laser lights up as a pour target (Pour where it stands): tilt or pull the trigger to pour. false: it is raised only when tilted");
             _letGo = E("LetGo", "drop", "Letting go of a bottle away from the belt and any free shelf slot: drop (set down on the surface below, or it falls), belt (back to the belt)");
             _takeRadius = E("BeltTakeRadius", 0.12, "A closing hand takes a belt bottle within this distance (metres)");
 

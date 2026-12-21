@@ -24,6 +24,8 @@ These are fixed in the simulator but not yet confirmed on a real headset:
 - [ ] Pouring into a beaker held in the other hand (the pour-over now uses the game's neck point, 0.27 m above the
       pivot, instead of 0.13 m)
 - [ ] Pouring with an apron bottle (the game's bottle-to-bottle pour; the test save has no apron yet)
+- [ ] Pour where it stands: the bottle in the aiming hand stays raised, a bottle in a slot at its laser lights up;
+      trigger or tilt pours, and the bottle comes back into the hand (`RaiseWhileAiming`; headless: `belt_pourslot`)
 - [ ] A stick pushed down hard enough to click neither ducks nor recenters
 - [ ] The controls rework ([CONTROLS.md](CONTROLS.md#layout)): both lasers, the aim following the trigger hand
       (bright and faint laser), X / Y, undo on the stick, the skills board tap, duck on B, the laser pull into the
@@ -114,6 +116,10 @@ These are fixed in the simulator but not yet confirmed on a real headset:
 - [x] One log line per controller shows whether the runtime gives an aim pose and how it sits against the hand
 
 ### Fixed after the third real-headset session
+
+- [x] A bottle fell out of the hand after a pour from it (seen with a shelved bottle; hand-to-hand pours looked the
+      same in a real session): the game takes it out of the hand row while it pours and puts it back as a new managed
+      wrapper, which `List.IndexOf` did not match. The belt compares bottles by native pointer now.
 
 - [x] Only one hand's laser highlighted a bottle (the game's own focus follows the aiming hand): each empty hand now
       outlines its grab target with the game's focus outline
@@ -236,6 +242,7 @@ shows `settings reloaded: <key>=<value>, ...` and the new values apply. No resta
 | `LetGo` | `"drop"` | Letting go away from the belt and any free shelf slot: `drop` (it falls, or floats onto the surface right below), `belt` (back to the belt). |
 | `HandMarkers` | `true` | Show a dot where each empty hand grabs; it lights up when a bottle is in reach. |
 | `HandHighlight` | `true` | Outline the bottle each empty hand would grab (under the hand, else at its laser). |
+| `RaiseWhileAiming` | `true` | The bottle in the aiming hand is held raised, so a bottle in a slot at its laser lights up as a pour target ("Pour where it stands"); tilt or pull the trigger to pour. `false`: raised only while tilted. |
 | **Bottles in the hand** | | |
 | `BottleScale` | `1` | Size of bottles on the belt and in the hands (1: as on the shelves). |
 | `BottleOffsetX` / `Y` / `Z` | `0` / `-0.06` / `0` | Bottle position relative to the grip in metres (right, up along the fist, forward). |
@@ -401,8 +408,8 @@ Script commands (one per line, `#` starts a comment; angles in degrees):
 | `handmode belt\|row` | Switch the hand mode for this run. |
 | `belt` | Log what the belt and each hand hold, and the belt bottle positions. |
 | `handbelt left\|right I [DX DY DZ]` | Put a hand on belt bottle I. |
-| `handat left\|right potion\|shelved\|freeslot\|slot\|vat\|uidN [N] [DY]` | Put a hand on a world target. |
-| `pointat left\|right potion\|shelved\|freeslot\|slot\|vat\|uidN [N]` | Turn that hand's laser onto a world target (the hand stays put). |
+| `handat left\|right potion\|shelved\|pourable\|freeslot\|slot\|vat\|uidN [N] [DY]` | Put a hand on a world target. |
+| `pointat left\|right potion\|shelved\|pourable\|freeslot\|slot\|vat\|uidN [N]` | Turn that hand's laser onto a world target (the hand stays put). `pourable`: a bottle in a slot the raised bottle can pour into (the game's own check). |
 | `padtap BUTTON [SECONDS]` | Press a game gamepad button directly (`East` = Drop, which has no VR button). |
 | `pourover left\|right` | Hold that hand's bottle tilted over the other hand's bottle. |
 | `tilt left\|right DEGREES` | Roll a hand about its aim direction. |

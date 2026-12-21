@@ -598,6 +598,24 @@ namespace PotionVR.Test
                     }
                 n = 0;
             }
+            else if (kind == "pourable")
+            {
+                // shelved bottles within reach height that the raised bottle can pour into now (the game's own check)
+                var d = PotionVR.Hands.AimTracker.Data;
+                var source = d != null ? d.RaisedPotion.Value : null;
+                var pourer = hero.GetComponentInChildren<Il2CppCodeBase.Components.Hero.HeroShelvedPotionPourer>();
+                if (source == null || pourer == null) { Fail($"pourable: raised {(source != null ? source.name : "-")}, pourer {(pourer != null)}"); return false; }
+                foreach (var slot in UnityEngine.Object.FindObjectsByType<Il2CppCodeBase.Components.Slots.SlotFacade>(FindObjectsSortMode.None))
+                {
+                    var potion = slot._potion;
+                    if (potion == null)
+                        continue;
+                    var p = potion.transform.position + Vector3.up * 0.06f;
+                    if (p.y < feet + 0.4f || p.y > feet + 1.8f || !pourer.CanPourIn(source, slot))
+                        continue;
+                    targets.Add(((p - eye).magnitude, p, Diagnostics.Path(potion.transform) + " uid " + potion.Uid));
+                }
+            }
             else if (kind == "freeslot")
             {
                 // empty shelf slots within reach height
