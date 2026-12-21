@@ -18,7 +18,7 @@ namespace PotionVR
 
         // General
         static MelonPreferences_Entry<bool> _enabled, _leftHanded, _debugInput, _gameCrosshair;
-        static MelonPreferences_Entry<string> _runtime, _testScript, _handMode, _desktopView, _vignette;
+        static MelonPreferences_Entry<string> _runtime, _testScript, _handMode, _desktopView, _vignette, _laserDot;
         // Turning
         static MelonPreferences_Entry<bool> _snapTurn, _duckToggle, _handMarkers, _handHighlight, _raiseWhileAiming;
         static MelonPreferences_Entry<double> _snapDegrees, _smoothSpeed;
@@ -56,6 +56,8 @@ namespace PotionVR
 
         /// <summary>"off", "small", "medium" or "high": how far a vignette narrows the view while walking (more while running).</summary>
         public static string Vignette => (_vignette.Value ?? "off").Trim().ToLowerInvariant();
+        /// <summary>"off", "subtle", "normal" or "bold": the dot at the end of each laser in gameplay.</summary>
+        public static string LaserDot => (_laserDot.Value ?? "normal").Trim().ToLowerInvariant();
 
         public static float MenuDistance => Math.Max(0.4f, F(_menuDistance));
         public static float MenuWidth => Math.Max(0.3f, F(_menuWidth));
@@ -101,6 +103,7 @@ namespace PotionVR
             _desktopView = E("DesktopView", "mirror", "What the monitor shows: mirror (the left eye), spectator (experimental: a steadier, wider camera; currently shows only the background), off");
 
             _vignette = E("Vignette", "off", "Comfort vignette while walking, narrower while running: off, small, medium, high");
+            _laserDot = E("LaserDot", "normal", "The dot where each laser hits in the lab: off, subtle, normal, bold (bigger, with a gold ring, on a game target)");
 
             _snapTurn = E("SnapTurn", true, "Turn in steps (true) or smoothly (false)");
             _snapDegrees = E("SnapTurnDegrees", 30.0, "Degrees per snap turn");

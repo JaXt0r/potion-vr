@@ -9,7 +9,7 @@ namespace PotionVR.Hands
     /// targets (grab hand, pour, place...). With aiming on the controller that is misleading: pointing the controller
     /// straight down at a bottle while looking ahead shows the grab icon over whatever is ahead, so the selection seems
     /// to be somewhere else than the laser. Hidden while the controller aims (setting GameCrosshair); the aim ray's dot
-    /// shows the target instead, brighter when there is one.
+    /// shows the target instead, with a gold ring when there is one.
     /// </summary>
     internal static class Crosshair
     {

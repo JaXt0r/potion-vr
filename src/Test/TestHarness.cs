@@ -251,6 +251,11 @@ namespace PotionVR.Test
                 case "debuginput":
                     Settings.DebugInputOverride = a[1] == "1";
                     break;
+                case "hishot":
+                    // hishot <name> [fov] [handonly]: the head's view in mono at 1600x1200 (the test headsets render
+                    // 320x240); handonly: just the hand layer (the main camera draws nothing)
+                    HiShot(a[1], a.Length > 2 ? F(a[2]) : 90f, a.Length > 3 && a[3] == "handonly");
+                    break;
                 case "desktopview":
                     Settings.DesktopViewOverride = a[1];
                     break;
@@ -878,6 +883,51 @@ namespace PotionVR.Test
             }
         }
 
+        static void HiShot(string name, float fov, bool handOnly)
+        {
+            var cam = VRRig.Camera;
+            if (cam == null) { Fail("hishot: no camera"); return; }
+            var urp = cam.GetComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>();
+            var stack = urp != null ? urp.cameraStack : null;
+            var overlays = new System.Collections.Generic.List<(Camera c, Vector3 p, Quaternion r, float fov)>();
+            if (stack != null)
+                for (var i = 0; i < stack.Count; i++)
+                    if (stack[i] != null && stack[i].name == "HandOverlayCamera")
+                        overlays.Add((stack[i], stack[i].transform.position, stack[i].transform.rotation, stack[i].fieldOfView));
+            var target = new RenderTexture(1600, 1200, 24, RenderTextureFormat.ARGB32);
+            var xr = urp != null && urp.allowXRRendering;
+            var camFov = cam.fieldOfView;
+            var mask = cam.cullingMask;
+            try
+            {
+                if (handOnly) cam.cullingMask = 0;
+                if (urp != null) urp.allowXRRendering = false;
+                cam.fieldOfView = fov;
+                foreach (var o in overlays)
+                {
+                    o.c.transform.SetPositionAndRotation(cam.transform.position, cam.transform.rotation);
+                    o.c.fieldOfView = fov;
+                }
+                cam.targetTexture = target;
+                cam.Render();
+                SaveTexture(target, Path.Combine(_dir, name + "_hi.png"));
+            }
+            catch (Exception e) { Fail($"hishot: {e.Message}"); }
+            finally
+            {
+                cam.targetTexture = null;
+                cam.fieldOfView = camFov;
+                cam.cullingMask = mask;
+                if (urp != null) urp.allowXRRendering = xr;
+                foreach (var o in overlays)
+                {
+                    o.c.transform.SetPositionAndRotation(o.p, o.r);
+                    o.c.fieldOfView = o.fov;
+                }
+                UnityEngine.Object.Destroy(target);
+            }
+        }
+
         static void SaveTexture(RenderTexture rt, string file)
         {
             var previous = RenderTexture.active;
@@ -904,7 +954,7 @@ namespace PotionVR.Test
                     $" vignette={Vignette.Degrees:F0}{(hero != null ? $" speed={new Vector2(hero.Mover.Velocity.x, hero.Mover.Velocity.z).magnitude:F2} sprint={hero.Mover.IsSprinting}" : "")}" +
                     $" held={PotionVR.Hands.AimTracker.Held} raised={PotionVR.Hands.AimTracker.Raised} pour={PotionVR.Hands.AimTracker.PourMode}" +
                     $" tilt={PotionVR.Hands.HandGestures.TiltDegrees:F0} vel={PotionVR.Hands.HandGestures.Velocity.magnitude:F1} thrown={PotionVR.Hands.HandGestures.LastThrow}" +
-                    $" aim={PotionVR.Hands.AimTracker.Target}/{PotionVR.Hands.AimTracker.Confirm} on {PotionVR.Hands.AimTracker.Focused}");
+                    $" aim={PotionVR.Hands.AimTracker.Target}/{PotionVR.Hands.AimTracker.Confirm} on {PotionVR.Hands.AimTracker.Focused} {PotionVR.Hands.AimRay.Describe()}");
         }
 
         /// <summary>kv: the wanted window name part; returns it when an open window matches, else the open windows.</summary>
@@ -949,6 +999,7 @@ namespace PotionVR.Test
                 "beltdrop" => PotionVR.Hands.PotionBelt.S.Drop.ToString("F2", System.Globalization.CultureInfo.InvariantCulture),
                 "xrdevices" => PotionVR.Input.XRDeviceGuard.EnabledCount() == 0 ? "disabled" : "enabled",
                 "duck" => VRRig.DuckOffset > 0.3f ? "down" : "up",
+                "dot" => PotionVR.Hands.AimRay.DotState,
                 "aimhand" => PotionVR.Hands.ControllerAim.AimRight ? "right" : "left",
                 "selected" => PotionVR.Hands.AimTracker.Data != null ? PotionVR.Hands.AimTracker.Data.SelectedIndex.Value.ToString() : "?",
                 "recenters" => VRRig.RecenterCount.ToString(),

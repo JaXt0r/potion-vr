@@ -1,0 +1,61 @@
+# Laser dot setting: the VR window's "Laser dot" row switches off / subtle / normal / bold; the dot follows at once.
+# Changes the save (the setting): back it up first and restore afterwards.
+debuginput 1
+head 0 1.6 0 0 0 0
+wait 12
+tap right primary
+waitstate Playing 90
+wait 3
+stick left 0 0.3
+wait 0.2
+stick left 0 0
+walkto potion 0 0.9 20
+wait 1
+setpref LaserDot "normal"
+head 0 1.6 0 40 0 0
+hand right 0.2 1.3 0.3 50 15 0
+hand left -0.2 1.2 0.3 55 -15 0
+pointat right potion 0
+wait 1
+expect dot=ringed
+state
+hishot ld_normal
+hishot ld_normal_hand 90 handonly
+# the VR menu row: normal -> bold
+head 0 1.6 0 0 0 0
+hand right 0.2 1.3 0.3 0 0 0
+tap left menu
+wait 1.5
+vrpoint right entry
+wait 0.5
+tap right trigger 0.2
+wait 1.5
+expect vrwindow=open
+uishot ld_window
+vrpoint right LaserDot 1
+wait 0.5
+tap right trigger 0.2
+wait 0.5
+expect setting:LaserDot=bold
+tap left menu
+wait 1.5
+tap left menu
+wait 1.5
+expect state=Playing
+head 0 1.6 0 40 0 0
+hand right 0.2 1.3 0.3 50 15 0
+pointat right potion 0
+wait 1
+hishot ld_bold
+setpref LaserDot "subtle"
+wait 2.5
+expect setting:LaserDot=subtle
+hishot ld_subtle
+setpref LaserDot "off"
+wait 2.5
+expect dot=off
+hishot ld_off
+setpref LaserDot "normal"
+wait 2.5
+expect dot=ringed
+quit

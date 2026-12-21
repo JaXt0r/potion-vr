@@ -233,6 +233,7 @@ shows `settings reloaded: <key>=<value>, ...` and the new values apply. No resta
 | `GameCrosshair` | `false` | Show the game's centre crosshair. It sits where the head looks, while aiming follows the controller, so it is hidden by default. |
 | `DesktopView` | `"mirror"` | What the monitor shows: `mirror` (the left eye), `spectator` (experimental, not working yet: meant as a steadier camera with a wider view for people watching, but it currently shows only the background), `off`. |
 | `Vignette` | `"off"` | Comfort vignette: the edges of the view fade to black while walking, and further while running (sprint). `off`, `small`, `medium`, `high`. Gone again when standing still. |
+| `LaserDot` | `"normal"` | The dot where each laser hits in the lab: `off`, `subtle`, `normal`, `bold`. On a game target the aiming hand's dot grows and gets a gold ring. In the VR menu. |
 | **Turning** | | |
 | `SnapTurn` | `true` | Turn in steps (`true`) or smoothly (`false`). |
 | `SnapTurnDegrees` | `30` | Degrees per snap turn. |
@@ -424,6 +425,7 @@ Script commands (one per line, `#` starts a comment; angles in degrees):
 | `pointat left\|right potion\|shelved\|pourable\|freeslot\|slot\|vat\|uidN [N]` | Turn that hand's laser onto a world target (the hand stays put). `pourable`: a bottle in a slot the raised bottle can pour into (the game's own check). |
 | `uipoint left\|right NAME` | Turn that hand's laser onto the active menu element called NAME (e.g. `SettingsButton`). |
 | `uishot NAME` | A sharp 1920x1080 render of the menu panel (`NAME_ui.png`); the simulated eyes are tiny. |
+| `hishot NAME [FOV] [handonly]` | A sharp 1600x1200 mono render of the head's view in gameplay (`NAME_hi.png`), FOV vertical (90); `handonly`: just the hand layer (aim rays, dots, held bottles). |
 | `menuwidth UNITS` | World-lock menu canvases this many units wide before widening (0: normal), to simulate another eye shape (Quest 2 over WiVRn: 982). |
 | `padtap BUTTON [SECONDS]` | Press a game gamepad button directly (`East` = Drop, which has no VR button). |
 | `pourover left\|right` | Hold that hand's bottle tilted over the other hand's bottle. |
@@ -437,6 +439,7 @@ Script commands (one per line, `#` starts a comment; angles in degrees):
 | `setpref KEY VALUE` | Edit `MelonPreferences.cfg` like a player would (exercises the hot reload). |
 | `uidump` | Log the UI under the pointer, the Input System devices and the control scheme. |
 | `expect aimhand=left\|right`, `selected=N` | The aiming hand; the game's selected bottle index. |
+| `expect dot=off\|on\|ringed` | The aiming hand's dot: none, at the hit, or with the gold ring of a game target. |
 | `expect window=NAME`, `vrwindow=open\|closed`, `duck=down\|up`, `recenters=N`, `xrdevices=disabled`, `beltdrop=M`, `setting:KEY=VALUE` | More checks. |
 | `quit` | Log the failure count and quit the game. |
 
@@ -444,7 +447,9 @@ Example scripts: `tests/scripts/smoke.txt` (XR starts, menu renders in both eyes
 look, turn, walk, pause), `move.txt`, `menu_real.txt` and `lab_real.txt` (real-controller conventions: noise, grip
 and aim poses apart, trigger click in the main menu, aim straight down, duck with a clicking stick, belt at 45°, hot
 reload, desktop views), `controls.txt` (the button layout: undo, skills board tap and zoom, duck on B, the left
-trigger's laser, laser pull into the hand, X / Y, set down and shelve with the trigger, pause).
+trigger's laser, laser pull into the hand, X / Y, set down and shelve with the trigger, pause), `aimdot.txt` (the
+gameplay laser dot on the floor and on a target bottle, with `hishot` pictures), `laserdot.txt` (the Laser dot row
+of the VR menu, each size).
 
 ### Co-op mod compatibility
 

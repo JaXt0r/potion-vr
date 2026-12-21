@@ -143,7 +143,9 @@ These work with any controller.
 | Trigger with a bottle in that hand, laser on a lit bottle in a slot | Pour into it. The bottle flies over, pours and comes back into the hand. |
 | B | Duck to reach the floor without bending (press again to stand up). |
 
-A small dot shows where each empty hand grabs; it lights up, with a light buzz, when a bottle is in reach
+Each laser ends in a dot where it hits, like the menu laser's, drawn over what it lands on and the same size at
+any distance. When the game has a target there (a bottle to grab, a slot, a pour), the aiming hand's dot grows and
+gets a gold ring (`LaserDot`: off / subtle / normal / bold, in the VR menu). A small dot shows where each empty hand grabs; it lights up, with a light buzz, when a bottle is in reach
 (`HandMarkers`). Each empty hand also outlines the bottle its grip would take now, both hands at once
 (`HandHighlight`): close that hand's grip and that bottle comes to it.
 

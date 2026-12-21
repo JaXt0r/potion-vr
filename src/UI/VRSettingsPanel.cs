@@ -54,6 +54,7 @@ namespace PotionVR.UI
             Num("HUD distance", "HudDistance", 0.25, 0.5, 5.0, Metres),
             new() { Label = "Duck button (B)", Id = "DuckToggle", Kind = Kind.Toggle, On = "Toggle", Off = "Hold" },
             Num("Duck depth", "DuckHeight", 0.1, 0.1, 1.5, Metres),
+            new() { Label = "Laser dot", Id = "LaserDot", Kind = Kind.Choice, Choices = new[] { "off", "subtle", "normal", "bold" } },
             new() { Label = "Outline what a hand grabs", Id = "HandHighlight", Kind = Kind.Toggle },
             Num("Vibration", "HapticStrength", 0.25, 0, 2, v => $"{v * 100:0}%"),
             new() { Label = "Left-handed", Id = "LeftHanded", Kind = Kind.Toggle },

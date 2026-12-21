@@ -7,6 +7,13 @@ What changed for players, newest first. Details and open checks are in [TODO.md]
 Comfort and readability: a vignette while walking, an easier pour with the belt, a HUD you can place within view,
 and game menus that fit the headset.
 
+### Changed (updated download, 2026-12-21)
+
+- **Laser dot in the lab**, like the menu laser's: each laser ends in a clear dot where it hits, drawn over what it
+  lands on and the same size at any distance, up to 8 m. On a game target (grab, shelve, pour) the aiming hand's
+  dot grows and gets a gold ring. Before, a faint sphere sank into surfaces and was hard to see. Its size is in the
+  VR menu (`LaserDot`: off / subtle / normal / bold).
+
 ### Added
 
 - **Comfort vignette** while walking, stronger while running (`Vignette`: off / small / medium / high, in the VR menu).
