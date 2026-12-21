@@ -1,0 +1,16 @@
+# Played on the real headset (realinput): eye images and HUD placement at several HUD heights while someone plays.
+# Start the game, load a save; once in the lab keep looking straight ahead at a level spot.
+realinput
+waitstate Playing 600
+wait 8
+setpref HudHeight 50
+wait 2
+uidump
+huddump 2
+screenshot real_h50
+setpref HudHeight 25
+wait 2
+huddump 2
+screenshot real_h25
+setpref HudHeight 45
+wait 1

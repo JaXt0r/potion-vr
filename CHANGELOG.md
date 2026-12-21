@@ -9,14 +9,15 @@ What changed for players, newest first. Details and open checks are in [TODO.md]
 - **Comfort vignette** while walking, stronger while running (`Vignette`: off / small / medium / high, in the VR menu).
 - **Pour where it stands with the belt:** the bottle in the aiming hand stays raised, so a shelved bottle at its laser
   lights up as a pour target before any tilt; the trigger or a tilt pours (`RaiseWhileAiming`).
-- **HUD settings** in the VR menu: width, height, size and distance (`HudWidth`, `HudHeight`, `HudScale`,
-  `HudDistance`).
+- **HUD settings** in the VR menu: width, height, vertical position, size and distance (`HudWidth`, `HudHeight`,
+  `HudOffset`, `HudScale`, `HudDistance`). Height grows and shrinks around the vertical position.
 - The **menu button closes the VR window** and leaves the pause menu open.
 
 ### Fixed
 
 - **HUD out of sight:** the XP bar, "Level up", control hints and pour prompts sat at the edges of the view. They are
-  now laid out in 60° x 45° around its centre.
+  now laid out in 60° x 45° around a point 5° below its centre. In a low HUD the button prompts move down, away
+  from the XP bar.
 - **Game menus unreadable in the headset:** menu panels took the eye's nearly square shape, so the Settings window's
   navigation bar, labels and toggles ran into each other. Panels keep the game's 16:9 layout now; `MenuWidth`
   defaults to 2.8 m for it (was 1.9).

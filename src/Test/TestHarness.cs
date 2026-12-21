@@ -55,7 +55,8 @@ namespace PotionVR.Test
             _dir = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(path)) ?? ".", "out");
             Directory.CreateDirectory(_dir);
             Running = true;
-            VRInput.Simulated = true;
+            // "realinput" anywhere in the script: keep the real headset and controllers (screenshots while playing)
+            VRInput.Simulated = !Lines.Contains("realinput");
             Log.Msg($"[test] running {path} ({Lines.Count} commands), output in {_dir}");
         }
 
@@ -180,6 +181,12 @@ namespace PotionVR.Test
                     break;
                 case "uidump":
                     UiDump();
+                    break;
+                case "realinput":
+                    break;
+                case "huddump":
+                    // huddump [depth]: the HUD element's descendants, their anchors and where they land on the screen
+                    HudDump(a.Length > 1 ? int.Parse(a[1]) : 3);
                     break;
                 case "swing":
                 {
@@ -564,6 +571,43 @@ namespace PotionVR.Test
                 }
                 Log.Msg($"[test] cam {name} {prop} {value}");
             }
+        }
+
+        static void HudDump(int depth)
+        {
+            var sb = new System.Text.StringBuilder("[test] huddump");
+            foreach (var c in UnityEngine.Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None))
+            {
+                if (!c.isRootCanvas || c.renderMode == RenderMode.WorldSpace)
+                    continue;
+                sb.Append($"\n  canvas {Diagnostics.Path(c.transform)} mode={c.renderMode} on={c.isActiveAndEnabled}");
+                for (var i = 0; i < c.transform.childCount; i++)
+                    HudDumpRt(sb, c, c.transform.GetChild(i), 1, depth);
+            }
+            Log.Msg(sb.ToString());
+        }
+
+        static void HudDumpRt(System.Text.StringBuilder sb, Canvas c, Transform t, int level, int depth)
+        {
+            var rt = t.GetComponent<RectTransform>();
+            if (rt == null || !t.gameObject.activeInHierarchy)
+                return;
+            var corners = new Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppStructArray<Vector3>(4);
+            rt.GetWorldCorners(corners);
+            var cam = c.renderMode == RenderMode.ScreenSpaceCamera ? c.worldCamera : null;
+            // Degrees right of / above the camera's forward axis (screen-space overlay: fraction of the screen).
+            Vector2 Vp(Vector3 w)
+            {
+                if (cam == null)
+                    return new Vector2(w.x / Screen.width, w.y / Screen.height);
+                var l = cam.transform.InverseTransformPoint(w);
+                return new Vector2(Mathf.Atan2(l.x, l.z), Mathf.Atan2(l.y, l.z)) * Mathf.Rad2Deg;
+            }
+            var lo = Vp(corners[0]); var hi = Vp(corners[2]);
+            sb.Append($"\n  {new string(' ', level * 2)}{t.name} amin={rt.anchorMin} amax={rt.anchorMax} pivot={rt.pivot} pos={rt.anchoredPosition} size={rt.sizeDelta} deg x {lo.x:F1}..{hi.x:F1} y {lo.y:F1}..{hi.y:F1}");
+            if (level < depth)
+                for (var i = 0; i < t.childCount; i++)
+                    HudDumpRt(sb, c, t.GetChild(i), level + 1, depth);
         }
 
         static void UiDump()

@@ -1,0 +1,30 @@
+# HUD height and vertical position: top (XP bar) and bottom (hints) move towards the HUD's centre as HudHeight
+# shrinks, HudOffset moves the whole HUD, and the button prompt stays below the middle where there is room.
+head 0 1.6 0 0 0 0
+wait 12
+tap right primary
+waitstate Playing 90
+wait 3
+hand left -0.25 1.0 0.3 0 0 0
+hand right 0.25 1.0 0.3 0 0 0
+wait 1
+handbelt right 0
+wait 0.3
+grip right 1
+wait 1
+setpref HudOffset 0
+setpref HudHeight 45
+wait 1.5
+screenshot hudh_45
+setpref HudHeight 25
+wait 1.5
+huddump 2
+screenshot hudh_25
+setpref HudOffset -10
+wait 1.5
+screenshot hudh_25_down10
+setpref HudHeight 45
+setpref HudOffset -5
+wait 1.5
+screenshot hudh_45_down5
+quit

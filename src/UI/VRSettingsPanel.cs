@@ -49,6 +49,7 @@ namespace PotionVR.UI
             new() { Label = "Vignette when moving", Id = "Vignette", Kind = Kind.Choice, Choices = new[] { "off", "small", "medium", "high" } },
             Num("HUD width", "HudWidth", 5, 20, 120, v => $"{v:0}°"),
             Num("HUD height", "HudHeight", 5, 20, 120, v => $"{v:0}°"),
+            Num("HUD vertical position", "HudOffset", 1, -20, 20, v => $"{v:+0;-0;0}°"),
             Num("HUD size", "HudScale", 0.1, 0.5, 2.0, v => $"{v:0.0}x"),
             Num("HUD distance", "HudDistance", 0.25, 0.5, 5.0, Metres),
             new() { Label = "Duck button (B)", Id = "DuckToggle", Kind = Kind.Toggle, On = "Toggle", Off = "Hold" },

@@ -23,7 +23,7 @@ namespace PotionVR
         static MelonPreferences_Entry<bool> _snapTurn, _duckToggle, _handMarkers, _handHighlight, _raiseWhileAiming;
         static MelonPreferences_Entry<double> _snapDegrees, _smoothSpeed;
         // Menus
-        static MelonPreferences_Entry<double> _menuDistance, _menuWidth, _hudDistance, _hudWidth, _hudHeight, _hudScale;
+        static MelonPreferences_Entry<double> _menuDistance, _menuWidth, _hudDistance, _hudWidth, _hudHeight, _hudScale, _hudOffset;
         // Belt and bottles
         static MelonPreferences_Entry<string> _letGo;
         static MelonPreferences_Entry<double> _beltReturnRadius;
@@ -63,6 +63,7 @@ namespace PotionVR
         public static float HudWidth => Math.Clamp(F(_hudWidth), 10f, 170f);
         public static float HudHeight => Math.Clamp(F(_hudHeight), 10f, 170f);
         public static float HudScale => Math.Clamp(F(_hudScale), 0.2f, 5f);
+        public static float HudOffset => Math.Clamp(F(_hudOffset), -40f, 40f);
 
         public static float BottleScale => Math.Max(0.05f, F(_bottleScale));
         public static UnityEngine.Vector3 BottleOffset => new(F(_bottleX), F(_bottleY), F(_bottleZ));
@@ -110,6 +111,7 @@ namespace PotionVR
             _hudDistance = E("HudDistance", 2.0, "Distance of the gameplay HUD (XP bar, hints) in front of the eyes, metres");
             _hudWidth = E("HudWidth", 60.0, "Width of the area the HUD is laid out in, degrees of view (smaller: the left and right elements come closer to the centre)");
             _hudHeight = E("HudHeight", 45.0, "Height of the area the HUD is laid out in, degrees of view (smaller: the top and bottom elements come closer to the centre)");
+            _hudOffset = E("HudOffset", -5.0, "Vertical position of the HUD's centre, degrees above (+) or below (-) straight ahead; HudHeight grows and shrinks around it");
             _hudScale = E("HudScale", 1.0, "Size of HUD text and icons (1: the game's layout fitted into HudWidth x HudHeight)");
 
             _beltBelowHead = E("BeltBelowHead", 0.40, "Belt height below the eyes in metres (smaller: higher)");
