@@ -102,8 +102,14 @@ namespace PotionVR.UI
             _dot = dot.transform;
             _dot.localScale = Vector3.one * 0.012f;
 
+            // The game's windows (opened from a menu entry) have their own canvas on the "UI" sorting layer, which is
+            // drawn after everything on "Default" whatever the order: on the topmost layer the laser stays in front.
+            var layers = SortingLayer.layers;
+            var top = layers.Length > 0 ? layers[layers.Length - 1].id : 0;
+            _line.sortingLayerID = _otherLine.sortingLayerID = dotRenderer.sortingLayerID = top;
+
             Show(false);
-            Log.Msg($"laser pointer created (shader {(material.shader != null ? material.shader.name : "none")})");
+            Log.Msg($"laser pointer created (shader {(material.shader != null ? material.shader.name : "none")}, sorting layer {SortingLayer.IDToName(top)})");
         }
 
         static void Show(bool on)

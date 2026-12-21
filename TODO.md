@@ -29,6 +29,8 @@ These are fixed in the simulator but not yet confirmed on a real headset:
 - [ ] HUD within reach of the eyes: XP bar, "Level up", control hints and pour prompts laid out in 60° x 45° around the
       centre of view instead of the eye's full field of view (`HudWidth` / `HudHeight` / `HudScale`, in the VR menu;
       headless: `hud`)
+- [ ] The VR window: the laser stays in front of it (it was drawn behind the game's windows), so its X can be aimed
+      at; the menu button closes it too and leaves the pause menu open (headless: `vrmenu_close`)
 - [ ] A stick pushed down hard enough to click neither ducks nor recenters
 - [ ] The controls rework ([CONTROLS.md](CONTROLS.md#layout)): both lasers, the aim following the trigger hand
       (bright and faint laser), X / Y, undo on the stick, the skills board tap, duck on B, the laser pull into the
@@ -236,7 +238,7 @@ shows `settings reloaded: <key>=<value>, ...` and the new values apply. No resta
 | `MenuWidth` | `1.9` | Width of the menu panels in metres (applies the next time a menu opens). |
 | `HudWidth` / `HudHeight` | `60` / `45` | The gameplay HUD (XP bar, "Level up", control hints, pour prompts) is laid out in this many degrees around the centre of view, instead of the eye's full field of view, whose edges are hard to see. Smaller: closer to the centre. Tune them to your headset's field of view. In the VR menu. |
 | `HudScale` | `1` | Size of the HUD's text and icons. In the VR menu. |
-| `HudDistance` | `2` | Stereo depth of the HUD in metres (its size in view stays the same). |
+| `HudDistance` | `2` | Stereo depth of the HUD in metres (its size in view stays the same). In the VR menu. |
 | **Belt** | | |
 | `BeltBelowHead` | `0.40` | Belt height below the eyes in metres, measured from the headset, so it stays at your waist when you crouch or duck. Smaller: higher. |
 | `BeltForward` | `0.42` | Belt distance in front of the body in metres. |
@@ -428,7 +430,7 @@ Script commands (one per line, `#` starts a comment; angles in degrees):
 | `setpref KEY VALUE` | Edit `MelonPreferences.cfg` like a player would (exercises the hot reload). |
 | `uidump` | Log the UI under the pointer, the Input System devices and the control scheme. |
 | `expect aimhand=left\|right`, `selected=N` | The aiming hand; the game's selected bottle index. |
-| `expect window=NAME`, `duck=down\|up`, `recenters=N`, `xrdevices=disabled`, `beltdrop=M`, `setting:KEY=VALUE` | More checks. |
+| `expect window=NAME`, `vrwindow=open\|closed`, `duck=down\|up`, `recenters=N`, `xrdevices=disabled`, `beltdrop=M`, `setting:KEY=VALUE` | More checks. |
 | `quit` | Log the failure count and quit the game. |
 
 Example scripts: `tests/scripts/smoke.txt` (XR starts, menu renders in both eyes), `lab.txt` (continue the save,

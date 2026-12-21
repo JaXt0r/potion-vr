@@ -50,6 +50,7 @@ namespace PotionVR.UI
             Num("HUD width", "HudWidth", 5, 20, 120, v => $"{v:0}°"),
             Num("HUD height", "HudHeight", 5, 20, 120, v => $"{v:0}°"),
             Num("HUD size", "HudScale", 0.1, 0.5, 2.0, v => $"{v:0.0}x"),
+            Num("HUD distance", "HudDistance", 0.25, 0.5, 5.0, Metres),
             new() { Label = "Duck button (B)", Id = "DuckToggle", Kind = Kind.Toggle, On = "Toggle", Off = "Hold" },
             Num("Duck depth", "DuckHeight", 0.1, 0.1, 1.5, Metres),
             new() { Label = "Outline what a hand grabs", Id = "HandHighlight", Kind = Kind.Toggle },
@@ -66,7 +67,7 @@ namespace PotionVR.UI
         static readonly Color ValueColor = Hex(0xF0E2BD);
         static readonly Color Muted = Hex(0x9A8567);
 
-        const float RowHeight = 52f;
+        const float RowHeight = 48f;
 
         static UIWindowFacade _window;
         static Transform _list;
@@ -449,6 +450,11 @@ namespace PotionVR.UI
                             break;
                         }
             }
+            else if (id == "close")
+            {
+                // The window's close (X) button in its title bar.
+                t = _window != null ? _window.transform.Find("Content/Panel/TitleBar/CloseButton") : null;
+            }
             else
                 foreach (var item in Items)
                     if (string.Equals(item.Id, id, StringComparison.OrdinalIgnoreCase))
@@ -469,6 +475,9 @@ namespace PotionVR.UI
             foreach (var item in Items)
                 if (item.Value != null)
                     sb.Append($"; {item.Id}={item.Value.text}");
+            if (_window != null)
+                foreach (var c in _window.GetComponentsInChildren<Canvas>(true))
+                    sb.Append($"\n  canvas {Describe(c.transform)} layer={c.sortingLayerName}({c.sortingLayerID}) order={c.sortingOrder} override={c.overrideSorting} root={c.isRootCanvas}");
             return sb.ToString();
         }
     }

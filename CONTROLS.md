@@ -44,7 +44,7 @@ ships them, and the VR control the mod gives each.
 | Navigate | WASD, arrow keys | Sticks, d-pad | Either stick |
 | Submit | Enter | South (A) | A |
 | Cancel / back | Esc, Backspace | East (B) | B |
-| Pause / resume | Esc | Start | Menu button |
+| Pause / resume | Esc | Start | Menu button (with the VR window open: closes that window, the pause menu stays) |
 | Skills board zoom in / out | – (no binding in the asset) | Right / left trigger | Right stick up / down while the board is open |
 
 ### Debug (developer keys, not mapped in VR)

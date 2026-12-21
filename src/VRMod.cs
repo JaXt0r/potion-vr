@@ -165,7 +165,7 @@ namespace PotionVR
             catch (Exception e) { Log.Error($"before render: {e}"); }
         }
 
-        bool _interactWas, _dropInstead;
+        bool _interactWas, _dropInstead, _menuWas, _menuEaten;
 
         /// <summary>Game gamepad buttons the test harness holds down (actions without a VR button, like Drop).</summary>
         internal static PadButton TestButtons;
@@ -221,6 +221,18 @@ namespace PotionVR
             }
             if (pad.Recenter)
                 VRRig.RequestRecenter("button");
+            // The menu button closes the VR window (instead of acting on the menu below it); held, it stays eaten.
+            var menuDown = main.Menu || off.Menu;
+            if (menuDown && !_menuWas && VRSettingsPanel.IsOpen)
+            {
+                _menuEaten = true;
+                VRSettingsPanel.Toggle();
+            }
+            if (!menuDown)
+                _menuEaten = false;
+            _menuWas = menuDown;
+            if (_menuEaten)
+                pad.Buttons &= ~PadButton.Start;
             if (Settings.DebugInput && (pad.Buttons & (PadButton.North | PadButton.Select | PadButton.LeftShoulder | PadButton.RightShoulder)) != 0)
                 Log.Msg($"input: buttons {pad.Buttons} ({context})");
             pad.Buttons |= TestButtons;

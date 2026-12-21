@@ -426,6 +426,12 @@ namespace PotionVR.Test
                 case "vrsettings":
                     // vrsettings: the VR settings panel and its values
                     Log.Msg("[test] vrsettings " + PotionVR.UI.VRSettingsPanel.Describe());
+                    {
+                        var sbl = new System.Text.StringBuilder("[test] sorting layers:");
+                        foreach (var l in SortingLayer.layers)
+                            sbl.Append($" {l.name}({l.id}, value {l.value})");
+                        Log.Msg(sbl.ToString());
+                    }
                     break;
                 case "vrpoint":
                 {
@@ -815,6 +821,7 @@ namespace PotionVR.Test
                 "state" => GameState.Current.ToString(),
                 "xr" => XRSession.Current.ToString(),
                 "inlevel" => VRRig.InLevel.ToString().ToLowerInvariant(),
+                "vrwindow" => PotionVR.UI.VRSettingsPanel.IsOpen ? "open" : "closed",
                 "gamepad" => VirtualGamepad.Exists.ToString().ToLowerInvariant(),
                 "aim" => PotionVR.Hands.AimTracker.Target.ToString(),
                 "raised" => (PotionVR.Hands.AimTracker.Raised != "-").ToString().ToLowerInvariant(),

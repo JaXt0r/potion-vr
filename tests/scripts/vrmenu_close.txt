@@ -1,0 +1,47 @@
+# The VR window in the pause menu: the laser stays in front of the window after a click, the X button closes it, and
+# the menu button closes it too. Changes the save: back it up first and restore afterwards.
+debuginput 1
+head 0 1.6 0 0 0 0
+wait 12
+tap right primary
+waitstate Playing 90
+wait 3
+hand left -0.2 1.3 0.3 0 0 0
+hand right 0.2 1.3 0.3 0 0 0
+tap left menu
+wait 1.5
+vrpoint right entry
+wait 0.5
+screenshot close_pause
+tap right trigger 0.2
+wait 1.5
+vrsettings
+expect vrwindow=open
+vrpoint right SnapTurnDegrees 1
+wait 0.5
+screenshot close_window
+tap right trigger 0.2
+wait 0.5
+vrpoint right SnapTurnDegrees -1
+wait 0.3
+tap right trigger 0.2
+wait 0.5
+vrpoint right close
+wait 0.5
+screenshot close_x
+tap right trigger 0.2
+wait 1.5
+vrsettings
+expect vrwindow=closed
+expect state=Paused
+# the menu button closes the VR window and leaves the pause menu open
+vrpoint right entry
+wait 0.5
+tap right trigger 0.2
+wait 1.5
+expect vrwindow=open
+tap left menu
+wait 1.5
+expect vrwindow=closed
+expect state=Paused
+quit
