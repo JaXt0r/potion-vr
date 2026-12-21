@@ -23,7 +23,7 @@ namespace PotionVR
         static MelonPreferences_Entry<bool> _snapTurn, _duckToggle, _handMarkers, _handHighlight, _raiseWhileAiming;
         static MelonPreferences_Entry<double> _snapDegrees, _smoothSpeed;
         // Menus
-        static MelonPreferences_Entry<double> _menuDistance, _menuWidth;
+        static MelonPreferences_Entry<double> _menuDistance, _menuWidth, _hudDistance, _hudWidth, _hudHeight, _hudScale;
         // Belt and bottles
         static MelonPreferences_Entry<string> _letGo;
         static MelonPreferences_Entry<double> _beltReturnRadius;
@@ -59,6 +59,10 @@ namespace PotionVR
 
         public static float MenuDistance => Math.Max(0.4f, F(_menuDistance));
         public static float MenuWidth => Math.Max(0.3f, F(_menuWidth));
+        public static float HudDistance => Math.Max(0.3f, F(_hudDistance));
+        public static float HudWidth => Math.Clamp(F(_hudWidth), 10f, 170f);
+        public static float HudHeight => Math.Clamp(F(_hudHeight), 10f, 170f);
+        public static float HudScale => Math.Clamp(F(_hudScale), 0.2f, 5f);
 
         public static float BottleScale => Math.Max(0.05f, F(_bottleScale));
         public static UnityEngine.Vector3 BottleOffset => new(F(_bottleX), F(_bottleY), F(_bottleZ));
@@ -103,6 +107,10 @@ namespace PotionVR
 
             _menuDistance = E("MenuDistance", 1.6, "Distance of menu panels in metres (applies the next time a menu opens)");
             _menuWidth = E("MenuWidth", 1.9, "Width of menu panels in metres (applies the next time a menu opens)");
+            _hudDistance = E("HudDistance", 2.0, "Distance of the gameplay HUD (XP bar, hints) in front of the eyes, metres");
+            _hudWidth = E("HudWidth", 60.0, "Width of the area the HUD is laid out in, degrees of view (smaller: the left and right elements come closer to the centre)");
+            _hudHeight = E("HudHeight", 45.0, "Height of the area the HUD is laid out in, degrees of view (smaller: the top and bottom elements come closer to the centre)");
+            _hudScale = E("HudScale", 1.0, "Size of HUD text and icons (1: the game's layout fitted into HudWidth x HudHeight)");
 
             _beltBelowHead = E("BeltBelowHead", 0.40, "Belt height below the eyes in metres (smaller: higher)");
             _beltForward = E("BeltForward", 0.42, "Belt distance in front of the body in metres");

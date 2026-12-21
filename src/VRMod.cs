@@ -51,6 +51,7 @@ namespace PotionVR
                 {
                     XRDeviceGuard.Tick(Time.unscaledTime);
                     VRRig.Resolve();
+                    VRHud.Tick();
                     VRMenus.Tick();
                     VRSettingsPanel.Tick();
                     MapControls();

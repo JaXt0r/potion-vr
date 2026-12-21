@@ -1,0 +1,31 @@
+# HUD placement: the gameplay HUD (XP bar on top, hints at the bottom) laid out within HudWidth x HudHeight degrees
+# around the centre of view. Screenshots of both eyes with a bottle in the hand (a hint shows), then through the pause menu.
+head 0 1.6 0 0 0 0
+wait 12
+tap right primary
+waitstate Playing 90
+wait 3
+hand left -0.25 1.0 0.3 0 0 0
+hand right 0.25 1.0 0.3 0 0 0
+wait 1
+handbelt right 0
+wait 0.3
+grip right 1
+wait 1
+screenshot hud_default
+setpref HudWidth 40
+setpref HudHeight 30
+setpref HudScale 0.8
+wait 1.5
+screenshot hud_small
+# the pause menu takes the canvas back (world-locked by VRMenus); closing it shrinks the HUD again
+setpref HudWidth 60
+setpref HudHeight 45
+setpref HudScale 1
+tap left menu
+wait 1.5
+screenshot hud_pause
+tap left menu
+wait 1.5
+screenshot hud_after
+quit

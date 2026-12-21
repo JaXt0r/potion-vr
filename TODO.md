@@ -26,6 +26,9 @@ These are fixed in the simulator but not yet confirmed on a real headset:
 - [ ] Pouring with an apron bottle (the game's bottle-to-bottle pour; the test save has no apron yet)
 - [ ] Pour where it stands: the bottle in the aiming hand stays raised, a bottle in a slot at its laser lights up;
       trigger or tilt pours, and the bottle comes back into the hand (`RaiseWhileAiming`; headless: `belt_pourslot`)
+- [ ] HUD within reach of the eyes: XP bar, "Level up", control hints and pour prompts laid out in 60° x 45° around the
+      centre of view instead of the eye's full field of view (`HudWidth` / `HudHeight` / `HudScale`, in the VR menu;
+      headless: `hud`)
 - [ ] A stick pushed down hard enough to click neither ducks nor recenters
 - [ ] The controls rework ([CONTROLS.md](CONTROLS.md#layout)): both lasers, the aim following the trigger hand
       (bright and faint laser), X / Y, undo on the stick, the skills board tap, duck on B, the laser pull into the
@@ -231,6 +234,9 @@ shows `settings reloaded: <key>=<value>, ...` and the new values apply. No resta
 | **Menus** | | |
 | `MenuDistance` | `1.6` | Distance of the menu panels in metres (applies the next time a menu opens). |
 | `MenuWidth` | `1.9` | Width of the menu panels in metres (applies the next time a menu opens). |
+| `HudWidth` / `HudHeight` | `60` / `45` | The gameplay HUD (XP bar, "Level up", control hints, pour prompts) is laid out in this many degrees around the centre of view, instead of the eye's full field of view, whose edges are hard to see. Smaller: closer to the centre. Tune them to your headset's field of view. In the VR menu. |
+| `HudScale` | `1` | Size of the HUD's text and icons. In the VR menu. |
+| `HudDistance` | `2` | Stereo depth of the HUD in metres (its size in view stays the same). |
 | **Belt** | | |
 | `BeltBelowHead` | `0.40` | Belt height below the eyes in metres, measured from the headset, so it stays at your waist when you crouch or duck. Smaller: higher. |
 | `BeltForward` | `0.42` | Belt distance in front of the body in metres. |

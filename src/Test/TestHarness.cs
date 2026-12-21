@@ -537,7 +537,15 @@ namespace PotionVR.Test
         {
             var sb = new System.Text.StringBuilder("[test] uidump");
             foreach (var c in Camera.allCameras)
-                sb.Append($"\n  cam {Diagnostics.Path(c.transform)} pos={c.transform.position} rot={c.transform.eulerAngles} fov={c.fieldOfView} px={c.pixelWidth}x{c.pixelHeight} stereo={c.stereoEnabled}");
+            {
+                if (c.stereoEnabled)
+                {
+                    // Where the left eye's view puts a point 2 m in front of this camera (overlay cameras under XR).
+                    var probe = c.transform.position + c.transform.forward * 2f;
+                    sb.Append($"\n  view {c.name}: probe -> {c.GetStereoViewMatrix(Camera.StereoscopicEye.Left).MultiplyPoint(probe)} (mono {c.worldToCameraMatrix.MultiplyPoint(probe)})");
+                }
+                sb.Append($"\n  cam {Diagnostics.Path(c.transform)} pos={c.transform.position} rot={c.transform.eulerAngles} fov={c.fieldOfView} clip={c.nearClipPlane}-{c.farClipPlane} mask={c.cullingMask:X} eye={c.stereoTargetEye} px={c.pixelWidth}x{c.pixelHeight} stereo={c.stereoEnabled}");
+            }
             foreach (var c in UnityEngine.Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None))
             {
                 if (!c.isRootCanvas)

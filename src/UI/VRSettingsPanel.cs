@@ -47,6 +47,9 @@ namespace PotionVR.UI
             Num("Snap turn angle", "SnapTurnDegrees", 15, 15, 90, v => $"{v:0}°"),
             Num("Smooth turn speed", "SmoothTurnDegreesPerSecond", 30, 30, 360, v => $"{v:0}°/s"),
             new() { Label = "Vignette when moving", Id = "Vignette", Kind = Kind.Choice, Choices = new[] { "off", "small", "medium", "high" } },
+            Num("HUD width", "HudWidth", 5, 20, 120, v => $"{v:0}°"),
+            Num("HUD height", "HudHeight", 5, 20, 120, v => $"{v:0}°"),
+            Num("HUD size", "HudScale", 0.1, 0.5, 2.0, v => $"{v:0.0}x"),
             new() { Label = "Duck button (B)", Id = "DuckToggle", Kind = Kind.Toggle, On = "Toggle", Off = "Hold" },
             Num("Duck depth", "DuckHeight", 0.1, 0.1, 1.5, Metres),
             new() { Label = "Outline what a hand grabs", Id = "HandHighlight", Kind = Kind.Toggle },
@@ -63,7 +66,7 @@ namespace PotionVR.UI
         static readonly Color ValueColor = Hex(0xF0E2BD);
         static readonly Color Muted = Hex(0x9A8567);
 
-        const float RowHeight = 56f;
+        const float RowHeight = 52f;
 
         static UIWindowFacade _window;
         static Transform _list;
@@ -294,7 +297,7 @@ namespace PotionVR.UI
             }
             // The stats window is 720 high; fit it to our rows (title bar and margins take 150).
             if (_panel != null)
-                _panel.sizeDelta = new Vector2(_panel.sizeDelta.x, Mathf.Clamp(height + 170f, 420f, 1000f));
+                _panel.sizeDelta = new Vector2(_panel.sizeDelta.x, Mathf.Clamp(height + 170f, 420f, 1040f));
         }
 
         /// <summary>One click on a row's arrow: a step up or down, or the next choice.</summary>
