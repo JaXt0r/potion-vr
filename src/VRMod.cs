@@ -8,7 +8,7 @@ using PotionVR.UI;
 using PotionVR.XR;
 using UnityEngine;
 
-[assembly: MelonInfo(typeof(PotionVR.VRMod), "PotionVR", "0.1.0", "JaXt0r")]
+[assembly: MelonInfo(typeof(PotionVR.VRMod), "PotionVR", "0.2.0", "JaXt0r")]
 [assembly: MelonGame("CubeQuad", "A Place for Every Potion")]
 
 namespace PotionVR

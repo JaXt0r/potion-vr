@@ -2,7 +2,10 @@
 
 What changed for players, newest first. Details and open checks are in [TODO.md](TODO.md).
 
-## Unreleased
+## 0.2.0 (2026-12-21)
+
+Comfort and readability: a vignette while walking, an easier pour with the belt, a HUD you can place within view,
+and game menus that fit the headset.
 
 ### Added
 
