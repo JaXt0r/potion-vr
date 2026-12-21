@@ -1,0 +1,42 @@
+# Changelog
+
+What changed for players, newest first. Details and open checks are in [TODO.md](TODO.md).
+
+## Unreleased
+
+### Added
+
+- **Comfort vignette** while walking, stronger while running (`Vignette`: off / small / medium / high, in the VR menu).
+- **Pour where it stands with the belt:** the bottle in the aiming hand stays raised, so a shelved bottle at its laser
+  lights up as a pour target before any tilt; the trigger or a tilt pours (`RaiseWhileAiming`).
+- **HUD settings** in the VR menu: width, height, size and distance (`HudWidth`, `HudHeight`, `HudScale`,
+  `HudDistance`).
+- The **menu button closes the VR window** and leaves the pause menu open.
+
+### Fixed
+
+- **HUD out of sight:** the XP bar, "Level up", control hints and pour prompts sat at the edges of the view. They are
+  now laid out in 60° x 45° around its centre.
+- **Game menus unreadable in the headset:** menu panels took the eye's nearly square shape, so the Settings window's
+  navigation bar, labels and toggles ran into each other. Panels keep the game's 16:9 layout now; `MenuWidth`
+  defaults to 2.8 m for it (was 1.9).
+- **Laser hidden behind game windows:** once a window opened from a menu entry, it covered the laser and its dot, so
+  its close (X) button could not be aimed at.
+- **First laser click lost** after pressing A, B or the menu button (the game took it as a gamepad press).
+- **A bottle fell out of the hand** after pouring from it.
+
+## 0.1.0 (2026-12-18)
+
+First version, tested on a Quest over WiVRn.
+
+- **VR for the whole game** through Unity's OpenXR plugin: stereo rendering, head tracking, smooth and snap turning,
+  recentering, the desktop window mirrors the left eye.
+- **Menus** world-locked in front of you, clicked with a laser from either hand.
+- **Hands:** a belt of bottles at the waist; take one with either hand and hang it back. Grab bottles from shelves,
+  tables and the floor, pull one from afar with the laser, set it down or shelve it with the trigger, or throw it.
+- **Pouring:** tilt a bottle over the other hand's bottle, a vat or a shelved bottle.
+- **Controls** for the whole game ([CONTROLS.md](CONTROLS.md)): bottle selection, undo, skills board, duck to reach the
+  floor; left-handed mode; haptics.
+- **VR settings** in the game's main and pause menu; every setting also live-tunable in `MelonPreferences.cfg`.
+- Fixes from the first real-headset sessions: menu clicks, aim and laser offsets, grip pose, belt position, frozen
+  desktop window under Proton, post-processing rendering black.

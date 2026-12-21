@@ -7,7 +7,7 @@
 
 An unofficial VR mod for [A Place for Every Potion](https://store.steampowered.com/app/5189500/). Play the game in a
 PC VR headset (OpenXR) with motion controllers: carry bottles on your belt, grab them by hand and pour by tilting.
-Work in progress, see [TODO.md](TODO.md).
+Work in progress, see [TODO.md](TODO.md). What changed: [CHANGELOG.md](CHANGELOG.md).
 
 ![Quest 2 controller layout](docs/controls-quest2.svg)
 
