@@ -1,0 +1,44 @@
+# The game's menus world-locked: pause menu and the game's Settings window (left navigation bar, rows of buttons),
+# once on a canvas shaped like a Quest 2 eye over WiVRn (982 x 1080 units, widened to 16:9 by the mod) and once on
+# the simulated headset's own (1440 x 1080, widened too).
+# Sharp renders of the panel: uishot. Changes the save: back it up first and restore afterwards.
+debuginput 1
+head 0 1.6 0 0 0 0
+wait 12
+tap right primary
+waitstate Playing 90
+wait 3
+hand left -0.2 1.3 0.3 0 0 0
+hand right 0.2 1.3 0.3 0 0 0
+menuwidth 982
+tap left menu
+wait 1.5
+uishot q2_pause
+uipoint right SettingsButton
+wait 0.5
+tap right trigger 0.2
+wait 1.5
+uishot q2_settings
+screenshot q2_settings
+tap right secondary
+wait 1
+tap left menu
+wait 1.5
+expect state=Playing
+menuwidth 0
+tap left menu
+wait 1.5
+uishot pause
+screenshot pause
+uipoint right SettingsButton
+wait 0.5
+tap right trigger 0.2
+wait 1.5
+uishot settings
+screenshot settings
+tap right secondary
+wait 1
+tap left menu
+wait 1.5
+expect state=Playing
+quit

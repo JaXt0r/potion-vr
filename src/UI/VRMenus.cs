@@ -33,6 +33,9 @@ namespace PotionVR.UI
 
         public static bool IsOpen { get; private set; }
 
+        /// <summary>Tests: world-lock canvases this many units wide (0: as normal), to simulate another eye shape.</summary>
+        public static float TestWidth;
+
         /// <summary>The camera the menus are drawn by, tracking the head while a menu is open.</summary>
         public static TrackedCamera UiCamera => _ui != null && _ui.Alive ? _ui : null;
 
@@ -123,13 +126,30 @@ namespace PotionVR.UI
             _converted.Add(new Converted { Canvas = canvas, Camera = cam, PlaneDistance = canvas.planeDistance });
 
             canvas.renderMode = RenderMode.WorldSpace;
+            if (TestWidth > 0f)
+                size.x = TestWidth;
+            // The canvas took the eye texture's shape, nearly square or even portrait in a headset (Quest 2 over
+            // WiVRn: 982 x 1080 units). The game lays its menus out for its reference shape (16:9): narrower, rows and
+            // the navigation bar run into each other. Give the panel at least that width.
+            var refAspect = ReferenceAspect(canvas);
+            var original = size;
+            if (size.x < size.y * refAspect)
+                size.x = size.y * refAspect;
             rt.sizeDelta = size;
             var rot = Quaternion.Euler(0f, VRRig.Flat(_ui.GameRotation), 0f);
             canvas.transform.SetPositionAndRotation(_ui.GamePosition + rot * new Vector3(0f, 0f, Distance), rot);
             var parentScale = canvas.transform.parent != null ? canvas.transform.parent.lossyScale.x : 1f;
             canvas.transform.localScale = Vector3.one * (Width / size.x / parentScale);
             canvas.worldCamera = VRPointer.EventCamera;
-            Log.Msg($"menus: \"{canvas.name}\" world-locked ({size.x:F0}x{size.y:F0} units, {Width} m wide at {Distance} m)");
+            Log.Msg($"menus: \"{canvas.name}\" world-locked ({size.x:F0}x{size.y:F0} units{(size.x != original.x ? $", widened from {original.x:F0}" : "")}, {Width} m wide at {Distance} m)");
+        }
+
+        /// <summary>Width / height of the layout the game designed its UI for (CanvasScaler reference, else 16:9).</summary>
+        static float ReferenceAspect(Canvas canvas)
+        {
+            var scaler = canvas.GetComponent<UnityEngine.UI.CanvasScaler>();
+            var r = scaler != null ? scaler.referenceResolution : Vector2.zero;
+            return r.x > 0f && r.y > 0f ? r.x / r.y : 16f / 9f;
         }
 
         /// <summary>Head pose onto the UI camera. Called with the rig's camera writes.</summary>

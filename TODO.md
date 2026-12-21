@@ -31,6 +31,10 @@ These are fixed in the simulator but not yet confirmed on a real headset:
       headless: `hud`)
 - [ ] The VR window: the laser stays in front of it (it was drawn behind the game's windows), so its X can be aimed
       at; the menu button closes it too and leaves the pause menu open (headless: `vrmenu_close`)
+- [ ] The game's menus readable: the panel keeps the game's 16:9 layout (it took the eye's nearly square shape, so the
+      Settings window's navigation bar, labels and toggles ran into each other); 2.8 m wide at 1.6 m (headless: `menus`)
+- [ ] The first laser click after A, B or the menu button is not lost any more (the game was still on gamepad
+      controls and took it as a press on the selected button)
 - [ ] A stick pushed down hard enough to click neither ducks nor recenters
 - [ ] The controls rework ([CONTROLS.md](CONTROLS.md#layout)): both lasers, the aim following the trigger hand
       (bright and faint laser), X / Y, undo on the stick, the skills board tap, duck on B, the laser pull into the
@@ -53,7 +57,7 @@ These are fixed in the simulator but not yet confirmed on a real headset:
       apron); tilting an apron bottle towards a vat or a shelved bottle does nothing.
 - [ ] **Undo (right stick down) after hand grabs and let-goes is untested**: they call the game's grab and release directly, which
       may not record an undo step the way the aimed Interact does.
-- [ ] **The pause panel is small.** Tune `MenuWidth` / `MenuDistance`.
+- [ ] **The pause panel is small.** Tune `MenuWidth` / `MenuDistance` (the panel is 16:9 now and `MenuWidth` 2.8 m).
 - [ ] **Button prompts flip:** while pointing, the game's prompts show keyboard/mouse symbols.
 
 ### Co-op
@@ -235,7 +239,7 @@ shows `settings reloaded: <key>=<value>, ...` and the new values apply. No resta
 | `SmoothTurnDegreesPerSecond` | `120` | Smooth turn speed at full stick. |
 | **Menus** | | |
 | `MenuDistance` | `1.6` | Distance of the menu panels in metres (applies the next time a menu opens). |
-| `MenuWidth` | `1.9` | Width of the menu panels in metres (applies the next time a menu opens). |
+| `MenuWidth` | `2.8` | Width of the menu panels in metres (applies the next time a menu opens). The panel always has the game's 16:9 layout, whatever shape the headset's eye texture has; before, it took that shape (Quest 2 over WiVRn: about 1:1.1) and menus ran into each other. Was 1.9 for the narrower panel. |
 | `HudWidth` / `HudHeight` | `60` / `45` | The gameplay HUD (XP bar, "Level up", control hints, pour prompts) is laid out in this many degrees around the centre of view, instead of the eye's full field of view, whose edges are hard to see. Smaller: closer to the centre. Tune them to your headset's field of view. In the VR menu. |
 | `HudScale` | `1` | Size of the HUD's text and icons. In the VR menu. |
 | `HudDistance` | `2` | Stereo depth of the HUD in metres (its size in view stays the same). In the VR menu. |
@@ -418,6 +422,9 @@ Script commands (one per line, `#` starts a comment; angles in degrees):
 | `handbelt left\|right I [DX DY DZ]` | Put a hand on belt bottle I. |
 | `handat left\|right potion\|shelved\|pourable\|freeslot\|slot\|vat\|uidN [N] [DY]` | Put a hand on a world target. |
 | `pointat left\|right potion\|shelved\|pourable\|freeslot\|slot\|vat\|uidN [N]` | Turn that hand's laser onto a world target (the hand stays put). `pourable`: a bottle in a slot the raised bottle can pour into (the game's own check). |
+| `uipoint left\|right NAME` | Turn that hand's laser onto the active menu element called NAME (e.g. `SettingsButton`). |
+| `uishot NAME` | A sharp 1920x1080 render of the menu panel (`NAME_ui.png`); the simulated eyes are tiny. |
+| `menuwidth UNITS` | World-lock menu canvases this many units wide before widening (0: normal), to simulate another eye shape (Quest 2 over WiVRn: 982). |
 | `padtap BUTTON [SECONDS]` | Press a game gamepad button directly (`East` = Drop, which has no VR button). |
 | `pourover left\|right` | Hold that hand's bottle tilted over the other hand's bottle. |
 | `tilt left\|right DEGREES` | Roll a hand about its aim direction. |

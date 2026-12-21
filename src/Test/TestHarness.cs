@@ -423,6 +423,33 @@ namespace PotionVR.Test
                 case "cameras":
                     Diagnostics.DumpCameras();
                     break;
+                case "uishot":
+                    UiShot(a[1]);
+                    break;
+                case "menuwidth":
+                    // menuwidth UNITS: world-lock menu canvases this many units wide (0: as the mod does); simulates a
+                    // headset whose eye texture gives the canvas another shape (Quest 2 over WiVRn: 982 x 1080)
+                    PotionVR.UI.VRMenus.TestWidth = F(a[1]);
+                    Log.Msg($"[test] menu canvas width {(PotionVR.UI.VRMenus.TestWidth > 0 ? a[1] : "as the mod does")} (next time a menu opens)");
+                    break;
+                case "uipoint":
+                {
+                    // uipoint <left|right> NAME: point that hand's laser at the active UI element called NAME
+                    var ui = PotionVR.UI.VRMenus.UiCamera;
+                    RectTransform found = null;
+                    foreach (var panel in PotionVR.UI.VRMenus.Panels)
+                        foreach (var rt in panel.GetComponentsInChildren<RectTransform>(false))
+                            if (rt.name == a[2])
+                                found = rt;
+                    if (ui == null || found == null) { Fail($"uipoint: {a[2]} not shown"); break; }
+                    var target = found.TransformPoint(found.rect.center);
+                    var hs = a[1] == "left" ? VRInput.SimLeft : VRInput.SimRight;
+                    var from = ui.ToWorld(hs.AimPosition);
+                    var rot = Quaternion.Inverse(ui.ToWorld(Quaternion.identity)) * Quaternion.LookRotation((target - from).normalized, Vector3.up);
+                    Hand(a[1], (ref HandState h) => { h.Tracked = true; h.AimRotation = rot; });
+                    Log.Msg($"[test] uipoint {a[1]} {a[2]}: {Diagnostics.Path(found)}");
+                    break;
+                }
                 case "vrsettings":
                     // vrsettings: the VR settings panel and its values
                     Log.Msg("[test] vrsettings " + PotionVR.UI.VRSettingsPanel.Describe());
@@ -762,6 +789,48 @@ namespace PotionVR.Test
                     Log.Msg($"[test] screenshot {file} ({rt.width}x{rt.height})");
                 }
                 catch (Exception e) { Log.Warn($"[test] eye screenshot {pass}: {e.Message}"); }
+            }
+        }
+
+        /// <summary>A sharp picture of the world-locked menu panel (the eye textures of the simulated headset are tiny).</summary>
+        static void UiShot(string name)
+        {
+            Canvas canvas = null;
+            foreach (var c in PotionVR.UI.VRMenus.Panels)
+                canvas = c;
+            if (canvas == null) { Fail("uishot: no menu panel"); return; }
+            var rt = canvas.GetComponent<RectTransform>();
+            var size = Vector2.Scale(rt.rect.size, canvas.transform.lossyScale);
+            const float fov = 40f, aspect = 16f / 9f;
+            var tan = Mathf.Tan(fov * 0.5f * Mathf.Deg2Rad);
+            var dist = Mathf.Max(size.y * 0.5f / tan, size.x * 0.5f / (tan * aspect)) * 1.05f;
+            var go = new GameObject("PotionVR UiShot");
+            var cam = go.AddComponent<Camera>();
+            cam.enabled = false;
+            cam.stereoTargetEye = StereoTargetEyeMask.None;
+            cam.fieldOfView = fov;
+            cam.clearFlags = CameraClearFlags.SolidColor;
+            cam.backgroundColor = Color.black;
+            cam.cullingMask = ~0;
+            cam.nearClipPlane = 0.05f;
+            cam.farClipPlane = dist * 2f;
+            var center = rt.TransformPoint(rt.rect.center);
+            go.transform.SetPositionAndRotation(center - canvas.transform.forward * dist, canvas.transform.rotation);
+            var target = new RenderTexture(1920, 1080, 24, RenderTextureFormat.ARGB32);
+            var eventCam = canvas.worldCamera;
+            try
+            {
+                cam.targetTexture = target;
+                cam.Render();
+                SaveTexture(target, Path.Combine(_dir, name + "_ui.png"));
+            }
+            catch (Exception e) { Fail($"uishot: {e.Message}"); }
+            finally
+            {
+                canvas.worldCamera = eventCam;
+                cam.targetTexture = null;
+                UnityEngine.Object.Destroy(target);
+                UnityEngine.Object.Destroy(go);
             }
         }
 

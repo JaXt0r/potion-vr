@@ -22,7 +22,8 @@ namespace PotionVR.UI
         static bool _right = true, _pressed;
         static bool _down, _visible;
         static Quaternion _lastSentRotation = Quaternion.identity;
-        static bool _nudge;
+        static bool _nudge, _pressedWas;
+        static int _pressDelay;
 
         /// <summary>Event camera of the menu panels (created on first use).</summary>
         public static Camera EventCamera
@@ -144,8 +145,16 @@ namespace PotionVR.UI
             var rotation = ui.ToWorld(hand.AimRotation);
             cam.transform.SetPositionAndRotation(ui.ToWorld(hand.AimPosition), rotation);
 
+            // A press while the game is on gamepad controls (after A, B or the menu button) would reach it as a gamepad
+            // press on the selected button: move the mouse first and hold the press back for two frames.
+            if (_pressed && !_pressedWas)
+            {
+                _pressDelay = 2;
+                _nudge = !_nudge;
+            }
+            _pressedWas = _pressed;
             var wasDown = _down;
-            _down = _pressed;
+            _down = _pressed && (_down || --_pressDelay < 0);
             if (_down && !wasDown)
                 VRInput.Haptic(_right, 0.3f, 0.03f); // click
             if (_down != wasDown && Settings.DebugInput)

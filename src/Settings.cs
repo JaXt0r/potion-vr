@@ -106,7 +106,7 @@ namespace PotionVR
             _smoothSpeed = E("SmoothTurnDegreesPerSecond", 120.0, "Smooth turning speed");
 
             _menuDistance = E("MenuDistance", 1.6, "Distance of menu panels in metres (applies the next time a menu opens)");
-            _menuWidth = E("MenuWidth", 1.9, "Width of menu panels in metres (applies the next time a menu opens)");
+            _menuWidth = E("MenuWidth", 2.8, "Width of menu panels in metres, for the game's full 16:9 layout (applies the next time a menu opens)");
             _hudDistance = E("HudDistance", 2.0, "Distance of the gameplay HUD (XP bar, hints) in front of the eyes, metres");
             _hudWidth = E("HudWidth", 60.0, "Width of the area the HUD is laid out in, degrees of view (smaller: the left and right elements come closer to the centre)");
             _hudHeight = E("HudHeight", 45.0, "Height of the area the HUD is laid out in, degrees of view (smaller: the top and bottom elements come closer to the centre)");
